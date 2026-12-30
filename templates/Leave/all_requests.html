@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Leave Requests{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Leave Requests</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <label for="status">Status:</label>
+  <select name="status" id="status" onchange="this.form.submit()">
+    <option value="">All</option>
+    {% for value, label in statuses %}
+    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="department">Department:</label>
+  <select name="department" id="department" onchange="this.form.submit()">
+    <option value="">All Departments</option>
+    {% for d in departments %}
+    <option value="{{ d.pk }}" {% if selected_department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn btn-small">Filter</button></noscript>
+</form>
+
+<div class="table-box">
+  {% if leave_requests %}
+  <table>
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Leave Type</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Days</th>
+        <th>Status</th>
+        <th>Comment</th>
+        <th>Decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in leave_requests %}
+      <tr>
+        <td>
+          {{ r.employee.get_full_name|default:r.employee.username }}
+          <span class="sub">{{ r.employee.get_role_display }} | {{ r.employee.profile.department.name|default:"No department" }}</span>
+        </td>
+        <td>{{ r.leave_type.name }}</td>
+        <td>{{ r.start_date|date:"d M Y" }}</td>
+        <td>{{ r.end_date|date:"d M Y" }}</td>
+        <td>{{ r.days }}</td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td>{{ r.manager_comment|default:"-" }}</td>
+        <td>
+          {% if r.needs_admin %}
+          <div class="availability availability-{{ r.conflict.status }}">{{ r.conflict.message }}</div>
+          <form method="post" action="{% url 'admin_decide_request' r.pk %}" class="decision-form">
+            {% csrf_token %}
+            <input type="text" name="comment" placeholder="Comment (required to reject)">
+            <div class="decision-buttons">
+              <button type="submit" name="action" value="approve" class="btn btn-small btn-green"
+                {% if r.conflict.status == 'conflict' %}onclick="return confirm('This request has a team availability conflict. Approve anyway?');"{% endif %}>Approve</button>
+              <button type="submit" name="action" value="reject" class="btn btn-small btn-red">Reject</button>
+            </div>
+          </form>
+          {% elif r.status == 'pending' %}
+          <span class="sub">Waiting for manager</span>
+          {% else %}
+          -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No leave requests found.</p>
+  {% endif %}
+</div>
+{% endblock %}

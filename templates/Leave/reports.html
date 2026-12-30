@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reports{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Leave Reports ({{ year }})</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+    <a class="btn btn-green" href="{% url 'export_report' %}?year={{ year }}&department={{ selected_department }}">Download CSV</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <label for="year">Year:</label>
+  <select name="year" id="year" onchange="this.form.submit()">
+    {% for y in years %}
+    <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="department">Department:</label>
+  <select name="department" id="department" onchange="this.form.submit()">
+    <option value="">All Departments</option>
+    {% for d in departments %}
+    <option value="{{ d.pk }}" {% if selected_department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn btn-small">Filter</button></noscript>
+</form>
+
+<div class="summary-grid">
+  <div class="summary-box"><div class="number">{{ totals.requests }}</div><div class="label">Total Requests</div></div>
+  <div class="summary-box"><div class="number">{{ totals.approved_days }}</div><div class="label">Approved Days</div></div>
+  <div class="summary-box"><div class="number">{{ totals.pending }}</div><div class="label">Pending</div></div>
+  <div class="summary-box"><div class="number">{{ totals.rejected }}</div><div class="label">Rejected</div></div>
+</div>
+
+<h3 class="section-heading">By Department</h3>
+<div class="table-box">
+  {% if by_department %}
+  <table>
+    <thead>
+      <tr><th>Department</th><th>Requests</th><th>Approved Days</th><th>Pending Requests</th></tr>
+    </thead>
+    <tbody>
+      {% for row in by_department %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.requests }}</td>
+        <td>{{ row.approved_days }}</td>
+        <td>{{ row.pending_requests }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No data for this selection.</p>
+  {% endif %}
+</div>
+
+<h3 class="section-heading">By Month (approved days)</h3>
+<div class="table-box">
+  <table>
+    <thead>
+      <tr><th>Month</th><th>Approved Days</th></tr>
+    </thead>
+    <tbody>
+      {% for month, days in by_month %}
+      <tr><td>{{ month }}</td><td>{{ days }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h3 class="section-heading">By Employee</h3>
+<div class="table-box">
+  {% if by_employee %}
+  <table>
+    <thead>
+      <tr><th>Employee</th><th>Department</th><th>Requests</th><th>Approved Days</th><th>Pending Days</th></tr>
+    </thead>
+    <tbody>
+      {% for row in by_employee %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.department|default:"-" }}</td>
+        <td>{{ row.requests }}</td>
+        <td>{{ row.approved_days }}</td>
+        <td>{{ row.pending_days }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No data for this selection.</p>
+  {% endif %}
+</div>
+{% endblock %}

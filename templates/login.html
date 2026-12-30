@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Employee Management System</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      padding: 35px 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-card h1 {
+      margin: 0 0 5px;
+      text-align: center;
+      font-size: 22px;
+      color: #1e3a8a;
+    }
+
+    .login-card .subtitle {
+      text-align: center;
+      margin: 0 0 25px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    form p { margin: 0 0 16px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      margin-top: 5px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    .errorlist {
+      list-style: none;
+      margin: 0 0 15px;
+      padding: 10px 12px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <h1>Employee Management System</h1>
+    <p class="subtitle">Sign in to continue</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Login</button>
+      <p style="text-align:center; margin-top:15px;">
+  <a href="{% url 'password_reset' %}">Forgot password?</a>
+</p>
+    </form>
+  </div>
+</body>
+</html>

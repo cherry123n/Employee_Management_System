@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Holidays{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Company Holidays</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+    <a class="btn" href="{% url 'holiday_add' %}">+ Add Holiday</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if holidays %}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Holiday</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in holidays %}
+      <tr>
+        <td>{{ h.date|date:"d M Y, l" }}</td>
+        <td>{{ h.name }}</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-small" href="{% url 'holiday_edit' h.pk %}">Edit</a>
+            <form method="post" action="{% url 'holiday_delete' h.pk %}"
+                  onsubmit="return confirm('Delete this holiday?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-small btn-red">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No holidays yet. Click "+ Add Holiday" to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}

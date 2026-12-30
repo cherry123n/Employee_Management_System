@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Team{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>My Team</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'manager_dashboard' %}">Back</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if members %}
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Designation</th>
+        <th>Joined</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td>{{ m.get_full_name|default:m.username }}</td>
+        <td>{{ m.email|default:"-" }}</td>
+        <td>{{ m.profile.department.name|default:"-" }}</td>
+        <td>{{ m.profile.designation|default:"-" }}</td>
+        <td>{{ m.profile.date_of_joining|date:"d M Y"|default:"-" }}</td>
+        <td>
+          {% if m.is_active %}
+          <span class="badge badge-green">Active</span>
+          {% else %}
+          <span class="badge badge-grey">Inactive</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No one reports to you yet. The admin assigns team members from the Employees page.</p>
+  {% endif %}
+</div>
+{% endblock %}

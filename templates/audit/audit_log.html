@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Audit Log{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+<link rel="stylesheet" href="{% static 'css/reports.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Audit Log</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search user, action or details">
+  <button type="submit" class="btn btn-small">Search</button>
+  {% if query %}
+  <a class="btn btn-small btn-grey" href="{% url 'audit_log' %}">Clear</a>
+  {% endif %}
+</form>
+
+<div class="table-box">
+  {% if page.object_list %}
+  <table>
+    <thead>
+      <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+      {% for e in page %}
+      <tr>
+        <td>{{ e.created_at|date:"d M Y, H:i" }}</td>
+        <td>{{ e.username|default:"-" }}</td>
+        <td>{{ e.action }}</td>
+        <td>{{ e.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No entries yet.</p>
+  {% endif %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<div class="pagination">
+  {% if page.has_previous %}
+  <a class="btn btn-small btn-grey" href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">Previous</a>
+  {% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+  <a class="btn btn-small btn-grey" href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

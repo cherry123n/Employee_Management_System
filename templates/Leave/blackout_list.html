@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Blackout Periods{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Blackout Periods</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+    <a class="btn" href="{% url 'blackout_add' %}">+ Add Blackout Period</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if blackouts %}
+  <table>
+    <thead>
+      <tr>
+        <th>Reason</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in blackouts %}
+      <tr>
+        <td>{{ b.reason }}</td>
+        <td>{{ b.start_date|date:"d M Y" }}</td>
+        <td>{{ b.end_date|date:"d M Y" }}</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-small" href="{% url 'blackout_edit' b.pk %}">Edit</a>
+            <form method="post" action="{% url 'blackout_delete' b.pk %}"
+                  onsubmit="return confirm('Delete this blackout period?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-small btn-red">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No blackout periods yet. Click "+ Add Blackout Period" to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}

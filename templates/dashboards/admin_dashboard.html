@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Admin Dashboard</h2>
+  <p>Manage employees, departments and leave rules.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="number">{{ stats.employees }}</div><div class="label">Total Employees</div></div>
+  <div class="stat green"><div class="number">{{ stats.departments }}</div><div class="label">Departments</div></div>
+  <div class="stat orange"><div class="number">{{ stats.pending }}</div><div class="label">Pending Leave Requests</div></div>
+  <div class="stat red"><div class="number">{{ stats.on_leave_today }}</div><div class="label">On Leave Today</div></div>
+</div>
+
+<h3 class="section-title">Manage</h3>
+<div class="cards">
+  <a class="card" href="{% url 'employee_list' %}"><h3>Employees</h3><p>Add, edit and deactivate employees</p></a>
+  <a class="card" href="{% url 'department_list' %}"><h3>Departments</h3><p>Create and manage departments</p></a>
+  <a class="card" href="{% url 'all_requests' %}"><h3>Leave Requests</h3><p>Approve managers' leave and view all requests</p></a>
+  <a class="card" href="{% url 'leave_type_list' %}"><h3>Leave Types</h3><p>Set leave types and yearly limits</p></a>
+  <a class="card" href="{% url 'holiday_list' %}"><h3>Holidays</h3><p>Company holidays</p></a>
+  <a class="card" href="{% url 'blackout_list' %}"><h3>Blackout Periods</h3><p>Dates when leave is not allowed</p></a>
+  <a class="card" href="{% url 'department_list' %}"><h3>Team Rules</h3><p>Minimum people present, set per department</p></a>
+  <a class="card" href="{% url 'reports' %}"><h3>Reports</h3><p>Leave reports and CSV download</p></a>
+  <a class="card" href="{% url 'audit_log' %}"><h3>Audit Log</h3><p>Who changed what and when</p></a>
+</div>
+{% endblock %}

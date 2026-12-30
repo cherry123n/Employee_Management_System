@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Manager Dashboard</h2>
+  <p>Review your team's leave requests and availability.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="number">{{ stats.team }}</div><div class="label">Team Members</div></div>
+  <div class="stat orange"><div class="number">{{ stats.pending }}</div><div class="label">Pending Requests</div></div>
+  <div class="stat red"><div class="number">{{ stats.conflicts }}</div><div class="label">Conflict Warnings</div></div>
+  <div class="stat green"><div class="number">{{ stats.on_leave_today }}</div><div class="label">Team On Leave Today</div></div>
+</div>
+
+<h3 class="section-title">Actions</h3>
+<div class="cards">
+  <a class="card" href="{% url 'my_team' %}"><h3>My Team</h3><p>View your team members</p></a>
+  <a class="card" href="{% url 'pending_requests' %}"><h3>Pending Requests</h3><p>Approve or reject leave</p></a>
+  <a class="card" href="{% url 'team_calendar' %}"><h3>Team Calendar</h3><p>See who is off and when</p></a>
+  <a class="card" href="{% url 'my_requests' %}"><h3>My Leave</h3><p>Apply for leave and see your requests</p></a>
+</div>
+{% endblock %}

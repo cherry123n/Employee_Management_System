@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Leave Balance{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Leave Balance ({{ year }})</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'my_requests' %}">Back</a>
+    <a class="btn" href="{% url 'apply_leave' %}">+ Apply for Leave</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if balances %}
+  <table>
+    <thead>
+      <tr>
+        <th>Leave Type</th>
+        <th>Allowed</th>
+        <th>Approved</th>
+        <th>Pending</th>
+        <th>Remaining</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in balances %}
+      <tr>
+        <td>{{ b.leave_type.name }}</td>
+        <td>{{ b.total }}</td>
+        <td>{{ b.approved }}</td>
+        <td>{{ b.pending }}</td>
+        <td><strong>{{ b.remaining }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No leave types have been set up yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

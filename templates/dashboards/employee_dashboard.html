@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Employee Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Welcome, {{ request.user.first_name|default:request.user.username }}</h2>
+  <p>Apply for leave and track your requests.</p>
+</div>
+
+<div class="stats">
+  <div class="stat green"><div class="number">{{ stats.balance }}</div><div class="label">Leave Days Left</div></div>
+  <div class="stat orange"><div class="number">{{ stats.pending }}</div><div class="label">Pending Requests</div></div>
+  <div class="stat"><div class="number">{{ stats.approved_days }}</div><div class="label">Approved Days This Year</div></div>
+</div>
+
+<h3 class="section-title">Actions</h3>
+<div class="cards">
+  <a class="card" href="{% url 'apply_leave' %}"><h3>Apply for Leave</h3><p>Submit a new request</p></a>
+  <a class="card" href="{% url 'my_requests' %}"><h3>My Requests</h3><p>Pending, approved, rejected</p></a>
+  <a class="card" href="{% url 'leave_balance' %}"><h3>Leave Balance</h3><p>Check remaining days</p></a>
+  <a class="card" href="{% url 'team_calendar' %}"><h3>Team Calendar</h3><p>Holidays and who is off</p></a>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Employees{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Employees</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+    <a class="btn" href="{% url 'employee_add' %}">+ Add Employee</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <label for="department">Department:</label>
+  <select name="department" id="department" onchange="this.form.submit()">
+    <option value="">All Departments</option>
+    {% for d in departments %}
+    <option value="{{ d.pk }}" {% if selected == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn btn-small">Filter</button></noscript>
+</form>
+
+<div class="table-box">
+  {% if employees %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Department</th>
+        <th>Manager</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in employees %}
+      <tr>
+        <td>{{ e.pk }}</td>
+        <td>{{ e.get_full_name|default:e.username }}</td>
+        <td>{{ e.email|default:"-" }}</td>
+        <td>{{ e.get_role_display }}</td>
+        <td>{{ e.profile.department.name|default:"-" }}</td>
+        <td>{{ e.profile.manager.username|default:"-" }}</td>
+        <td>
+          {% if e.is_active %}
+          <span class="badge badge-green">Active</span>
+          {% else %}
+          <span class="badge badge-grey">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-small" href="{% url 'employee_edit' e.pk %}">Edit</a>
+            {% if e.pk != request.user.pk %}
+            <form method="post" action="{% url 'employee_toggle_active' e.pk %}"
+                  onsubmit="return confirm('Change the status of this employee?');">
+              {% csrf_token %}
+              {% if e.is_active %}
+              <button type="submit" class="btn btn-small btn-red">Deactivate</button>
+              {% else %}
+              <button type="submit" class="btn btn-small btn-green">Activate</button>
+              {% endif %}
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No employees found.</p>
+  {% endif %}
+</div>
+{% endblock %}

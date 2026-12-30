@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pending Requests{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Pending Leave Requests</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'manager_dashboard' %}">Back</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if leave_requests %}
+  <table>
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Leave Type</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Days</th>
+        <th>Team Availability</th>
+        <th>Reason</th>
+        <th>Decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in leave_requests %}
+      <tr>
+        <td>
+          {{ r.employee.get_full_name|default:r.employee.username }}
+          <span class="sub">{{ r.employee.profile.department.name|default:"No department" }}</span>
+        </td>
+        <td>{{ r.leave_type.name }}</td>
+        <td>{{ r.start_date|date:"d M Y" }}</td>
+        <td>{{ r.end_date|date:"d M Y" }}</td>
+        <td>{{ r.days }}</td>
+        <td>
+          <div class="availability availability-{{ r.conflict.status }}">{{ r.conflict.message }}</div>
+        </td>
+        <td class="reason-cell">{{ r.reason }}</td>
+        <td>
+          <form method="post" action="{% url 'decide_request' r.pk %}" class="decision-form">
+            {% csrf_token %}
+            <input type="text" name="comment" placeholder="Comment (required to reject)">
+            <div class="decision-buttons">
+              <button type="submit" name="action" value="approve" class="btn btn-small btn-green"
+                {% if r.conflict.status == 'conflict' %}onclick="return confirm('This request has a team availability conflict. Approve anyway?');"{% endif %}>Approve</button>
+              <button type="submit" name="action" value="reject" class="btn btn-small btn-red">Reject</button>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No pending requests from your team.</p>
+  {% endif %}
+</div>
+{% endblock %}

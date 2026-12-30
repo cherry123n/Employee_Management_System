@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Apply for Leave{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Apply for Leave</h2>
+</div>
+
+<div class="form-box">
+  <p class="note">Saturdays, Sundays and company holidays are not counted as leave days.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-buttons">
+      <button type="submit" class="btn">Submit Request</button>
+      <a class="btn btn-grey" href="{% url 'my_requests' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

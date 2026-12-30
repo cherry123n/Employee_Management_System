@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Leave Requests{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>My Leave Requests</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'role_redirect' %}">Back</a>
+    <a class="btn btn-grey" href="{% url 'leave_balance' %}">Leave Balance</a>
+    <a class="btn" href="{% url 'apply_leave' %}">+ Apply for Leave</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if leave_requests %}
+  <table>
+    <thead>
+      <tr>
+        <th>Applied On</th>
+        <th>Leave Type</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Days</th>
+        <th>Status</th>
+        <th>Manager Comment</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in leave_requests %}
+      <tr>
+        <td>{{ r.applied_on|date:"d M Y" }}</td>
+        <td>{{ r.leave_type.name }}</td>
+        <td>{{ r.start_date|date:"d M Y" }}</td>
+        <td>{{ r.end_date|date:"d M Y" }}</td>
+        <td>{{ r.days }}</td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        <td>{{ r.manager_comment|default:"-" }}</td>
+        <td>
+          {% if r.status == 'pending' %}
+          <form method="post" action="{% url 'cancel_request' r.pk %}"
+                onsubmit="return confirm('Cancel this leave request?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-small btn-red">Cancel</button>
+          </form>
+          {% else %}
+          -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">You have not applied for any leave yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

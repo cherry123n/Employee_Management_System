@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Leave Types{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Leave Types</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+    <a class="btn" href="{% url 'leave_type_add' %}">+ Add Leave Type</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if leave_types %}
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Days Per Year</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in leave_types %}
+      <tr>
+        <td>{{ t.name }}</td>
+        <td>{{ t.days_per_year }}</td>
+        <td>{{ t.description|default:"-" }}</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-small" href="{% url 'leave_type_edit' t.pk %}">Edit</a>
+            <form method="post" action="{% url 'leave_type_delete' t.pk %}"
+                  onsubmit="return confirm('Delete this leave type?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-small btn-red">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No leave types yet. Click "+ Add Leave Type" to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Departments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Departments</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'admin_dashboard' %}">Back</a>
+    <a class="btn" href="{% url 'department_add' %}">+ Add Department</a>
+  </div>
+</div>
+
+<div class="table-box">
+  {% if departments %}
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Minimum Present</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in departments %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td>{{ d.description|default:"-" }}</td>
+        <td>{{ d.min_present }}</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-small" href="{% url 'department_edit' d.pk %}">Edit</a>
+            <form method="post" action="{% url 'department_delete' d.pk %}"
+                  onsubmit="return confirm('Delete this department?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-small btn-red">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No departments yet. Click "+ Add Department" to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}

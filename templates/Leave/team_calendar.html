@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Team Calendar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/list_form.css' %}">
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <h2>Team Calendar</h2>
+  <div class="actions">
+    <a class="btn btn-grey" href="{% url 'role_redirect' %}">Back</a>
+  </div>
+</div>
+
+<div class="cal-toolbar">
+  <button type="button" class="btn btn-small btn-grey" id="cal-prev">&lt; Prev</button>
+  <h3 id="cal-title">Loading...</h3>
+  <button type="button" class="btn btn-small btn-grey" id="cal-next">Next &gt;</button>
+  <button type="button" class="btn btn-small" id="cal-today">Today</button>
+</div>
+
+<p class="cal-info" id="cal-info"></p>
+
+<div id="calendar" class="cal-grid" data-api-url="{% url 'api_calendar' %}"></div>
+
+<div class="cal-legend">
+  <span><i class="cal-key cal-ok"></i> Enough people available</span>
+  <span><i class="cal-key cal-limit"></i> At the minimum</span>
+  <span><i class="cal-key cal-low"></i> Below the minimum</span>
+  <span><i class="cal-key cal-off"></i> Weekend or holiday</span>
+  <span><i class="cal-key cal-blackout-key"></i> Blackout period</span>
+</div>
+
+<script src="{% static 'js/team_calendar.js' %}"></script>
+{% endblock %}
